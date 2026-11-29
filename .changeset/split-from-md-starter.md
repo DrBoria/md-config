@@ -1,7 +1,5 @@
 ---
-"@md/eslint": patch
-"@md/tsconfig": patch
-"@md/stylelint-config": patch
+"@md/config": patch
 ---
 
-Split from md-starter; first standalone release.
+Split from md-starter; first standalone release as a single package with the `eslint`, `stylelint` and `tsconfig` subpaths.

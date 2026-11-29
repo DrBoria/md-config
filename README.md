@@ -3,71 +3,107 @@
 Shared configuration presets used by the `@md` / `@md-code` packages, extracted
 from `md-starter` so they can be installed from npm instead of being copied.
 
-| Package | What it is |
+One package, three subpaths:
+
+| Subpath | What it is |
 | --- | --- |
-| `@md/eslint` | ESLint flat configs: `base`, `node`, `next`, `browser`, `react-native`, `architecture`, `products` (the `@md-code/*-uniqueness` rules) |
-| `@md/tsconfig` | TypeScript configs: `base`, `react`, `next`, `react-native` |
-| `@md/stylelint-config` | Stylelint config for `styled-components` sources (`postcss-styled-syntax`) |
+| `@md/config/eslint` | ESLint flat configs (`base`, `architecture`, `browser`, `next`, `node`, `products`, `reactNative`) |
+| `@md/config/tsconfig/*.json` | TypeScript configs (`base`, `react`, `next`, `react-native`) |
+| `@md/config/stylelint` | Stylelint config for `styled-components` sources (`postcss-styled-syntax`) |
 
 `@md-code/follow-architecture`, `@md-code/utils-uniqueness`,
 `@md-code/entities-uniqueness` and `@md-code/component-uniqueness` are consumed
-from npm (`^0.3.0`) and are not part of this repository.
+from npm (`^0.3.0`) and are not part of this repository. They are **optional
+peers**: this package is the config those tools are linted *with*, so it does not
+depend on them. Installing `@md/config` is enough for `tsconfig`, `stylelint` and
+the ESLint configs `base`, `browser`, `node`, `next` and `reactNative`; the
+`architecture` and `products` configs need the tools installed in the project
+that uses them.
 
 ## Install
 
 ```bash
-pnpm install
+pnpm add -D @md/config
+
+# only for the `architecture` / `products` ESLint configs
+pnpm add -D @md-code/follow-architecture @md-code/utils-uniqueness @md-code/entities-uniqueness @md-code/component-uniqueness
 ```
 
-The workspace root is only a container: it has no build of its own. The three
-packages ship files as-is (JS/JSON presets), so `build`/`test`/`typecheck` are
-no-ops for them:
+The repository has no build step — the presets are shipped as-is.
 
-```bash
-pnpm build       # pnpm -r --filter ./packages/* run build
-pnpm test        # pnpm -r --filter ./packages/* run test
-pnpm typecheck   # pnpm -r --filter ./packages/* run typecheck
-```
+## eslint
 
-## Usage
+CommonJS:
 
 ```js
 // eslint.config.cjs
-const baseConfig = require("@md/eslint/next");
+const { base, architecture, products } = require("@md/config/eslint");
 
-module.exports = [...baseConfig];
+module.exports = [...base, ...architecture, ...products];
 ```
+
+ES modules:
+
+```js
+// eslint.config.mjs
+import { base } from "@md/config/eslint";
+
+export default [...base];
+```
+
+Names and what each one contains:
+
+| Name | Contents |
+| --- | --- |
+| `base` | The rules everyone gets: `eslint:recommended` + typescript-eslint `recommended-type-checked` and `stylistic-type-checked` (type-aware, `project: true`), the `anti-trojan-source` and `security` plugins, `import` ordering and type-import rules, the repo-wide `ignores` (build outputs, configs, the architecture scan scope) |
+| `architecture` | The `md-code/follow-architecture` rule, reading `architecture.yaml` from the linted project root. Built lazily: reading it without `@md-code/follow-architecture` installed throws `Cannot load the architecture config: install @md-code/follow-architecture` |
+| `browser` | `base` + `globals.browser` |
+| `node` | `base` + `globals.node` |
+| `next` | `base` + `globals.browser`, for Next.js sources |
+| `reactNative` | `base`, for React Native sources (the RN preset itself is commented out) |
+| `products` | The three `@md-code/*-uniqueness` rules. Exposes `products.configure({ root, utilsFolder, componentsFolder, entitiesRoots })`. Empty (`[]`, and `configure()` returns `[]`) when the three tools are not installed, and always empty when `LINT_PRODUCTS=0` |
+
+`architecture` expects an `architecture.yaml` next to the linted project (the
+rule walks up from each file). With `@md-code/follow-architecture` installed,
+`base` also adds that tool's ignore paths to its `ignores`; without it the
+config simply carries no extra ignores. `base` and `architecture` are unaffected
+otherwise — the tool is never loaded for `tsconfig`, `stylelint` or the other
+ESLint configs.
+
+Known limitation: `base` and `architecture` load
+`@md-code/follow-architecture/ignore.js`, and the published `0.3.0` of that tool
+does not export it, so they need a release of `follow-architecture` that does.
+
+## tsconfig
 
 ```json
 // tsconfig.json
-{ "extends": "@md/tsconfig/react.json" }
+{ "extends": "@md/config/tsconfig/react.json" }
 ```
+
+Available: `base.json`, `react.json`, `next.json`, `react-native.json`.
+
+## stylelint
 
 ```json
 // .stylelintrc.json
-{ "extends": ["@md/stylelint-config"] }
+{ "extends": "@md/config/stylelint" }
 ```
-
-`@md/eslint/architecture` expects an `architecture.yaml` next to the linted
-project (the rule walks up from each file); `@md/eslint/products` wires the
-three uniqueness rules and accepts `products.configure({ root, utilsFolder,
-componentsFolder, entitiesRoots })` for consumer projects.
 
 ## Publish order
 
-`@md/eslint` depends on the four tools above, so the release goes in this
-order:
-
-1. `@md/tsconfig`, `@md/stylelint-config` — no local dependencies.
-2. `@md/eslint` — only after `follow-architecture`, `utils-uniqueness`,
-   `entities-uniqueness` and `component-uniqueness` `0.3.0` are on npm.
-
-Both steps run through changesets:
+`@md/config` is one package, so it goes out in a single `changeset publish`:
 
 ```bash
 pnpm version-packages   # changeset version
 pnpm release            # changeset publish
 ```
+
+The `tsconfig` and `stylelint` subpaths work as soon as `@md/config` is on npm,
+and so do the ESLint configs that need no tool. `architecture` and `products`
+need the four `@md-code` tools published at the versions listed as optional
+peers (`^0.3.0`) — they are installed by the consuming project, not by this
+package.
 
 ## License
 
