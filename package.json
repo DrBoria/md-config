@@ -1,6 +1,6 @@
 {
 	"name": "@md-code/config",
-	"version": "0.0.2",
+	"version": "0.0.3",
 	"private": false,
 	"description": "Shared ESLint, Stylelint and TypeScript presets, imported by subpath.",
 	"license": "Apache-2.0",
@@ -20,7 +20,6 @@
 	"exports": {
 		"./eslint": "./eslint/index.js",
 		"./eslint/*": "./eslint/*.js",
-		"./eslint/scope.js": "./eslint/scope.js",
 		"./stylelint": "./stylelint/index.cjs",
 		"./tsconfig/*.json": "./tsconfig/*.json",
 		"./package.json": "./package.json"
@@ -57,7 +56,6 @@
 	"peerDependencies": {
 		"@md-code/component-uniqueness": "^0.3.0",
 		"@md-code/entities-uniqueness": "^0.3.0",
-		"@md-code/follow-architecture": "^0.3.0",
 		"@md-code/utils-uniqueness": "^0.3.0"
 	},
 	"peerDependenciesMeta": {
@@ -65,9 +63,6 @@
 			"optional": true
 		},
 		"@md-code/entities-uniqueness": {
-			"optional": true
-		},
-		"@md-code/follow-architecture": {
 			"optional": true
 		},
 		"@md-code/utils-uniqueness": {

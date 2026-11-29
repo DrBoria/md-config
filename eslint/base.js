@@ -6,11 +6,6 @@ const _import = require("eslint-plugin-import");
 const pluginSecurity = require("eslint-plugin-security");
 const path = require("node:path");
 
-// The repository's scan scope, from the one place that states it (`./scope.js`):
-// the apps, the platform packages, the tooling scripts and every JS file. The
-// tool ships none of it (`IGNORE_PATHS` is empty since 0.3.3).
-const { REPOSITORY_IGNORE } = require("./scope.js");
-
 // In CommonJS, __dirname is already available, so no need to import fileURLToPath or define __filename
 const compat = new FlatCompat({
 	baseDirectory: __dirname,
@@ -36,7 +31,6 @@ module.exports = [
 			"**/.keystone",
 			"**/dist",
 			"**/yanm-lock.yaml",
-			...REPOSITORY_IGNORE,
 		],
 	},
 	// Extend recommended configurations

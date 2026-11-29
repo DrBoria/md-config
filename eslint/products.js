@@ -1,10 +1,10 @@
 // The three UNIQUENESS products, wired as ESLint rules for one package.
 //
-// Why these three and not the architecture rule: `follow-architecture` builds a
+// Why these three and not the architecture rule: the architecture rule builds a
 // repo-wide ts-morph state per PROCESS, so wiring it here would scan the whole
-// workspace once per package (that is why it lives in
-// `packages/follow-architecture/eslint.products.config.mjs`, run once from the
-// root `lint` / `lint:overview` scripts). The uniqueness rules build their
+// workspace once per package — that is why it is a separate plugin a repository
+// wires ONCE, in its own root ESLint config, which is what `lint` / `lint:overview`
+// run. The uniqueness rules build their
 // catalogues once per process too, but the catalogue itself is the shared file
 // index, so a warm index makes the per-package cost a stat walk.
 //
@@ -19,7 +19,9 @@
 // `products.js` is consumed from `node_modules/@md-code/config/eslint/`. Deriving the
 // root from THIS file worked only inside our monorepo: installed as
 // `node_modules/@md-code/config/eslint/products.js` three levels up is the consumer's
-// project root, not ours.
+// project root, not ours. A repository whose packages are repositories of their own
+// says so where it is known — each package's `eslint.config.cjs` passes
+// `products.configure({ root })`.
 "use strict";
 
 // The editor runs with the rules ON: a package config that spreads this file is
@@ -126,8 +128,12 @@ const DEFAULTS = IN_MONOREPO ? MONOREPO : CONSUMER;
 const build = (overrides = {}) => {
 	const opts = { ...DEFAULTS, ...overrides };
 	const catalog = (name) => (opts.exportDir === false ? null : `${opts.exportDir}/${name}`);
+	// The overview page of each product, when the caller asks for one — the repo-wide
+	// pass wants all three (or none) from one switch. `overview` is a directory;
+	// `false` (the default) writes no page.
+	const overview = (name) => (opts.overview ? `${opts.overview}/${name}-overview.html` : false);
 	const ruleOptions = (extra, name) => {
-		const options = { ...extra, overviewPath: false };
+		const options = { ...extra, overviewPath: overview(name.replace("-catalog.json", "")) };
 
 		if (opts.root) options.root = opts.root;
 		const exportPath = catalog(name);
