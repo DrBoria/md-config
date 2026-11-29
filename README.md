@@ -1,7 +1,7 @@
-# md-config
+# @md-code/config
 
-Shared configuration presets used by the `@md` / `@md-code` packages, extracted
-from `md-starter` so they can be installed from npm instead of being copied.
+ESLint, TypeScript and Stylelint presets shared by the `@md-code` packages —
+installed from npm instead of being copied.
 
 One package, three subpaths:
 
@@ -90,21 +90,10 @@ Available: `base.json`, `react.json`, `next.json`, `react-native.json`.
 { "extends": "@md-code/config/stylelint" }
 ```
 
-## Publish order
-
-`@md-code/config` is one package, so it goes out in a single `changeset publish`:
-
-```bash
-pnpm version-packages   # changeset version
-pnpm release            # changeset publish
-```
-
-The `tsconfig` and `stylelint` subpaths work as soon as `@md-code/config` is on npm,
-and so do the ESLint configs that need no tool. `architecture` and `products`
-need the four `@md-code` tools published at the versions listed as optional
-peers (`^0.3.0`) — they are installed by the consuming project, not by this
-package.
-
 ## License
 
 Apache-2.0. See [LICENSE](./LICENSE).
+
+## Repository
+
+GitHub: <https://github.com/DrBoria/md-config> · License: Apache-2.0
