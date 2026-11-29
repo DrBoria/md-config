@@ -6,18 +6,10 @@ const _import = require("eslint-plugin-import");
 const pluginSecurity = require("eslint-plugin-security");
 const path = require("node:path");
 
-// The architecture contract's scope, from the one place that states it: the CLI,
-// the ESLint rule and this config must ignore the same files, or a lint run pays
-// for files a scan run skips. `@md-code/follow-architecture` is an OPTIONAL peer
-// (see `README.md`): without it there is no contract to honour, so the extra
-// ignores are simply absent — everything else in this config still loads.
-const SCAN_SCOPE_PATHS = (() => {
-	try {
-		return require("@md-code/follow-architecture/ignore.js").IGNORE_PATHS ?? [];
-	} catch {
-		return [];
-	}
-})();
+// No scan scope here. A repository's scope — its apps, its tooling scripts, its JS
+// files — is a fact about that repository, so it is stated once by that repository
+// (`ignores` in its ESLint config, `--ignore` on the CLI run) and not by a config
+// every consumer installs. What is universal is in the list below.
 
 // In CommonJS, __dirname is already available, so no need to import fileURLToPath or define __filename
 const compat = new FlatCompat({
@@ -45,9 +37,6 @@ module.exports = [
 			"**/dist",
 			"**/yanm-lock.yaml",
 			"**/*.js",
-			// Everything outside the architecture contract: the apps, the platform
-			// packages only they consume, the tooling scripts and every JS file.
-			...SCAN_SCOPE_PATHS,
 		],
 	},
 	// Extend recommended configurations

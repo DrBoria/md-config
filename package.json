@@ -1,6 +1,6 @@
 {
 	"name": "@md-code/config",
-	"version": "0.0.1",
+	"version": "0.0.2",
 	"private": false,
 	"description": "Shared ESLint, Stylelint and TypeScript presets, imported by subpath.",
 	"license": "Apache-2.0",
@@ -14,7 +14,8 @@
 	"files": [
 		"eslint/",
 		"stylelint/",
-		"tsconfig/"
+		"tsconfig/",
+		"CHANGELOG.md"
 	],
 	"exports": {
 		"./eslint": "./eslint/index.js",

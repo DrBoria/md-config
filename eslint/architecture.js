@@ -71,9 +71,9 @@ const config = () => {
 					{
 						config: ARCH_CONFIG_FILE,
 						ignoreDirs: ignore.IGNORE_DIRS,
-						// The same list, for paths: the apps, the platform packages and the
-						// tooling scripts are outside the contract, so the rule stays silent
-						// on them even where ESLint still hands those files over.
+						// The tool ships no repository scope (`IGNORE_PATHS` is empty since 0.3.3):
+						// the apps, the platform packages and the tooling scripts are stated by
+						// the repository itself, which adds them here through `ignores`.
 						ignores: ignore.IGNORE_PATHS,
 						exportPath: overviewExportPath(),
 					},

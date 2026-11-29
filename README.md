@@ -55,7 +55,7 @@ Names and what each one contains:
 
 | Name           | Contents                                                                                                                                                                                                                                                                                                                         |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `base`         | The rules everyone gets: `eslint:recommended` + typescript-eslint `recommended-type-checked` and `stylistic-type-checked` (type-aware, `project: true`), the `anti-trojan-source` and `security` plugins, `import` ordering and type-import rules, the repo-wide `ignores` (build outputs, configs, the architecture scan scope) |
+| `base`         | The rules everyone gets: `eslint:recommended` + typescript-eslint `recommended-type-checked` and `stylistic-type-checked` (type-aware, `project: true`), the `anti-trojan-source` and `security` plugins, `import` ordering and type-import rules, the repo-wide `ignores` (build outputs and configs) |
 | `architecture` | The `md-code/follow-architecture` rule, reading `architecture.yaml` from the linted project root. Built lazily: reading it without `@md-code/follow-architecture` installed throws `Cannot load the architecture config: install @md-code/follow-architecture`                                                                   |
 | `browser`      | `base` + `globals.browser`                                                                                                                                                                                                                                                                                                       |
 | `node`         | `base` + `globals.node`                                                                                                                                                                                                                                                                                                          |
@@ -64,15 +64,10 @@ Names and what each one contains:
 | `products`     | The three `@md-code/*-uniqueness` rules. Exposes `products.configure({ root, utilsFolder, componentsFolder, entitiesRoots })`. Empty (`[]`, and `configure()` returns `[]`) when the three tools are not installed, and always empty when `LINT_PRODUCTS=0`                                                                      |
 
 `architecture` expects an `architecture.yaml` next to the linted project (the
-rule walks up from each file). With `@md-code/follow-architecture` installed,
-`base` also adds that tool's ignore paths to its `ignores`; without it the
-config simply carries no extra ignores. `base` and `architecture` are unaffected
-otherwise — the tool is never loaded for `tsconfig`, `stylelint` or the other
-ESLint configs.
-
-Known limitation: `base` and `architecture` load
-`@md-code/follow-architecture/ignore.js`, and the published `0.3.0` of that tool
-does not export it, so they need a release of `follow-architecture` that does.
+rule walks up from each file). The scan scope is not this package's to state: a
+repository names its own out-of-scope paths in the rule's `ignores` option and on
+the CLI run with `--ignore`, and the tool adds both to its (universal) defaults.
+`base` does not load `@md-code/follow-architecture` at all any more.
 
 ## tsconfig
 
