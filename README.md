@@ -64,9 +64,12 @@ Names and what each one contains:
 | `products`     | The three `@md-code/*-uniqueness` rules. Exposes `products.configure({ root, utilsFolder, componentsFolder, entitiesRoots })`. Empty (`[]`, and `configure()` returns `[]`) when the three tools are not installed, and always empty when `LINT_PRODUCTS=0`                                                                      |
 
 `architecture` expects an `architecture.yaml` next to the linted project (the
-rule walks up from each file). The scan scope is not this package's to state: a
-repository names its own out-of-scope paths in the rule's `ignores` option and on
-the CLI run with `--ignore`, and the tool adds both to its (universal) defaults.
+rule walks up from each file). The tool ships no repository scope; the md-code
+repositories state theirs ONCE in `eslint/scope.js` (`REPOSITORY_IGNORE`: the
+apps, the platform packages, the tooling scripts, every JS file): `base` spreads
+it into the flat `ignores`, the architecture rule gets it as its `ignores`
+option, and a CLI run passes it as `--ignore` flags (md-starter's
+`scripts/fa-ignore.mjs` prints them). Another repository replaces the list there.
 `base` does not load `@md-code/follow-architecture` at all any more.
 
 ## tsconfig

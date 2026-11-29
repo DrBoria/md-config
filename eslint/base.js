@@ -6,10 +6,10 @@ const _import = require("eslint-plugin-import");
 const pluginSecurity = require("eslint-plugin-security");
 const path = require("node:path");
 
-// No scan scope here. A repository's scope — its apps, its tooling scripts, its JS
-// files — is a fact about that repository, so it is stated once by that repository
-// (`ignores` in its ESLint config, `--ignore` on the CLI run) and not by a config
-// every consumer installs. What is universal is in the list below.
+// The repository's scan scope, from the one place that states it (`./scope.js`):
+// the apps, the platform packages, the tooling scripts and every JS file. The
+// tool ships none of it (`IGNORE_PATHS` is empty since 0.3.3).
+const { REPOSITORY_IGNORE } = require("./scope.js");
 
 // In CommonJS, __dirname is already available, so no need to import fileURLToPath or define __filename
 const compat = new FlatCompat({
@@ -36,7 +36,7 @@ module.exports = [
 			"**/.keystone",
 			"**/dist",
 			"**/yanm-lock.yaml",
-			"**/*.js",
+			...REPOSITORY_IGNORE,
 		],
 	},
 	// Extend recommended configurations

@@ -19,6 +19,7 @@
 	],
 	"exports": {
 		"./eslint": "./eslint/index.js",
+		"./eslint/*": "./eslint/*.js",
 		"./stylelint": "./stylelint/index.cjs",
 		"./tsconfig/*.json": "./tsconfig/*.json",
 		"./package.json": "./package.json"
