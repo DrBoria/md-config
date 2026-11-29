@@ -1,0 +1,20 @@
+{
+	"name": "md-config",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Shared configuration packages: ESLint, TypeScript and Stylelint presets.",
+	"packageManager": "pnpm@10.18.3",
+	"engines": {
+		"node": ">=18"
+	},
+	"scripts": {
+		"build": "pnpm -r --filter ./packages/* run build",
+		"test": "pnpm -r --filter ./packages/* run test",
+		"typecheck": "pnpm -r --filter ./packages/* run typecheck",
+		"version-packages": "changeset version",
+		"release": "pnpm build && changeset publish"
+	},
+	"devDependencies": {
+		"@changesets/cli": "^2.27.0"
+	}
+}
