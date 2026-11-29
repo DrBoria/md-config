@@ -9,16 +9,16 @@
 // index, so a warm index makes the per-package cost a stat walk.
 //
 // Imported through the package entry point (`const { products } =
-// require("@md/config/eslint")`), so a package config gets it from its
+// require("@md-code/config/eslint")`), so a package config gets it from its
 // devDependency, with no dependency edge inside a workspace.
 //
 // NO `root` IS PASSED. Each rule anchors the repository root on the file it is
 // linting (`options.root || findRepoRoot(dirname(filename)) || findRepoRoot(cwd)`),
 // which is the only value that is right in both worlds: the editor starts the
 // eslint server in a package directory, the CLI may run anywhere, and the same
-// `products.js` is consumed from `node_modules/@md/config/eslint/`. Deriving the
+// `products.js` is consumed from `node_modules/@md-code/config/eslint/`. Deriving the
 // root from THIS file worked only inside our monorepo: installed as
-// `node_modules/@md/config/eslint/products.js` three levels up is the consumer's
+// `node_modules/@md-code/config/eslint/products.js` three levels up is the consumer's
 // project root, not ours.
 "use strict";
 
@@ -61,7 +61,7 @@ const loadTools = () => {
 
 const TOOLS = loadTools();
 
-// `node_modules/@md/config/eslint/products.js` → three levels up is the consumer's
+// `node_modules/@md-code/config/eslint/products.js` → three levels up is the consumer's
 // project root. Used only to
 // RECOGNISE the monorepo: `packages/utils` next to it exists here and nowhere
 // else, so it tells "our workspace" apart from "installed into somebody's
@@ -114,7 +114,7 @@ const CONSUMER = {
 	utilsFolder: ["packages/utils"],
 	componentsFolder: ["packages/components"],
 	entitiesRoots: ["."],
-	exportDir: "node_modules/.cache/@md/config",
+	exportDir: "node_modules/.cache/@md-code/config",
 };
 
 const DEFAULTS = IN_MONOREPO ? MONOREPO : CONSUMER;

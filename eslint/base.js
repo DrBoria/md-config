@@ -32,7 +32,7 @@ module.exports = [
 		// them from the root, not from the package whose config required this file
 		// (`eslint .` runs with the package as cwd). Three levels above this file is
 		// the project root: correct here and as
-		// `node_modules/@md/config/eslint/base.js` in a consumer.
+		// `node_modules/@md-code/config/eslint/base.js` in a consumer.
 		basePath: path.resolve(__dirname, "..", "..", ".."),
 		// Ignored files and directories
 		ignores: [

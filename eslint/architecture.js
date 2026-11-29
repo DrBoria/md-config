@@ -8,12 +8,12 @@
 // the tool is linted WITH, so it has to load when the tool is absent. Nothing is
 // required at load time — the tool is resolved on the first access to the
 // exported array, and only that access fails (with a message saying what to
-// install). `require("@md/config/eslint")` and destructuring always work.
+// install). `require("@md-code/config/eslint")` and destructuring always work.
 
 // `architecture.yaml` is named RELATIVE to the project root on purpose. The rule
 // walks up from each linted file to find that file (its `findRepoRoot`), so the
-// same config works here and in any consumer app that installs `@md/config` from
-// the registry — there the file lives in `node_modules/@md/config/eslint`, and
+// same config works here and in any consumer app that installs `@md-code/config` from
+// the registry — there the file lives in `node_modules/@md-code/config/eslint`, and
 // `__dirname` says nothing about where the consumer's architecture.yaml is.
 const ARCH_CONFIG_FILE = "architecture.yaml";
 

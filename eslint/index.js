@@ -1,7 +1,7 @@
 // The single entry point for every ESLint flat config this package ships.
 //
 // Consumers destructure what they need — `const { base, products } =
-// require("@md/config/eslint")` — so the config file names are never part of the
+// require("@md-code/config/eslint")` — so the config file names are never part of the
 // public API. Each value is the module's own array, unchanged: spreading it into
 // a config file behaves exactly like requiring the file did before.
 //
