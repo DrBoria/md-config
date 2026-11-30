@@ -63,7 +63,7 @@ Names and what each one contains:
 | `node`         | `base` + `globals.node`                                                                                                                                                                                                                                                                                                          |
 | `next`         | `base` + `globals.browser`, for Next.js sources                                                                                                                                                                                                                                                                                  |
 | `reactNative`  | `base`, for React Native sources (the RN preset itself is commented out)                                                                                                                                                                                                                                                         |
-| `products`     | The three `@md-code/*-uniqueness` rules. Exposes `products.configure({ root, utilsFolder, componentsFolder, entitiesRoots })`. Empty (`[]`, and `configure()` returns `[]`) when the three tools are not installed, and always empty when `LINT_PRODUCTS=0`                                                                      |
+| `products`     | The three `@md-code/*-uniqueness` rules. Exposes `products.configure({ root, utilsFolder, componentsFolder, entitiesRoots, exportDir, indexPath })`. Empty (`[]`, and `configure()` returns `[]`) when the three tools are not installed, and always empty when `LINT_PRODUCTS=0`                                                                      |
 
 The scan scope of a repository is stated in the **repository's own ESLint
 config**: one list in its `eslint.config.js` / `eslint.config.cjs`, and whatever
@@ -71,6 +71,41 @@ else needs it reads it from there (a CLI run's `--ignore` flags, for instance).
 `base` ships only generic ignores — build outputs, generated configs — and knows
 nothing about any particular repository. `base` does not load
 `@md-code/follow-architecture` at all.
+
+### Index
+
+The three products read and write ONE shared file index instead of walking the
+repository on every lint. Where it lives is a config question, answered once:
+
+```js
+// eslint.config.cjs
+module.exports = products.configure({
+	root: __dirname,
+	exportDir: "reports", // the folder the catalogues go to
+	// indexPath: "reports/index/file-index.jsonl", // the default, spelled out
+});
+```
+
+- **`indexPath`** — the index file, relative to `root` or absolute. It is passed to
+  all three rules (a per-tool `indexPath` inside `utilsOptions` / `entitiesOptions` /
+  `componentsOptions` still wins if a tool has to keep a file of its own).
+  `indexPath: false` turns the index off.
+- **The default** — `<exportDir>/index/file-index.jsonl`: the reports folder you
+  passed, never a cache directory of ours (a project without turbo has no `.turbo`).
+  A config that names **neither** `indexPath` nor a string `exportDir` gets the error
+  ``no index path: set `indexPath` or `exportDir` in the ESLint config``, not a guessed
+  path.
+- **Warming it** — a cold index is not built inside the editor's ESLint server: each
+  rule reports the file as unchecked and says so once per run
+  (`… is not built or is out of date for this workspace; run "pnpm index:warm" …`).
+  The warm run is `scripts/index-warm.mjs` in the repository that ships these tools:
+  `node <tools>/scripts/index-warm.mjs --root <your repo>` (flags `--index <path|off>`,
+  `--verbose`; no flag warms your repository by its own ESLint config). One run over a
+  whole workspace, and every rule of every tool then answers from that one file — the
+  tools' sections live side by side in it and a write of one keeps the others.
+
+`LINT_PRODUCTS=0` (CI's per-package phase) turns the products off entirely: nothing is
+read, nothing is written, and no warm run is asked for.
 
 ## tsconfig
 

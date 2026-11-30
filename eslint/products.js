@@ -121,12 +121,36 @@ const CONSUMER = {
 
 const DEFAULTS = IN_MONOREPO ? MONOREPO : CONSUMER;
 
+// Where the shared index lives when the caller names no path: inside the reports
+// folder THEY passed (`exportDir`), never a `.turbo` directory of our own — a project
+// without turbo has none, and a project that keeps its catalogues in `reports/` expects
+// its index next to them. Same rule as `indexPathOf` in `@md-code/utils/node/index-cache`,
+// spelled out here because this file must load on its own: the tools are optional peers and
+// `@md-code/utils` is not a dependency of this package. It reads `overrides`, not the merged
+// defaults on purpose — a DEFAULTS `exportDir` is a place we chose, not one the caller named.
+const INDEX_SUBDIR = "index/file-index.jsonl";
+// `false` is the way a repository spells "no index" for the architecture rule; the three
+// uniqueness rules (whose schema this file must satisfy) spell it `"off"` — see the
+// `indexPath` description in each rule. One spelling in the config, the right one per rule.
+const indexPathOf = (overrides) => {
+	const named = overrides.indexPath;
+	if (named === false) return "off";
+	if (typeof named === "string" && named.trim()) return named;
+	const dir = typeof overrides.exportDir === "string" ? overrides.exportDir.trim().replace(/[\\/]+$/, "") : "";
+
+	return dir ? `${dir}/${INDEX_SUBDIR}` : undefined;
+};
+
 // `configure()` is the seam for an outside consumer: everything repo-shaped
 // (folders, where the catalogues go, an explicit `root`) is passed in, and the
 // rest of the wiring — parser, plugin names, severities, one fragment — stays
 // ours. `root` stays optional: the rules find it from the linted file.
 const build = (overrides = {}) => {
 	const opts = { ...DEFAULTS, ...overrides };
+	// Decided once, for all three tools: one index per repository, or none. A per-tool
+	// `indexPath` in `utilsOptions`/`entitiesOptions`/`componentsOptions` still wins — that
+	// is the escape hatch for a tool kept on a file of its own.
+	const indexPath = indexPathOf(overrides);
 	const catalog = (name) => (opts.exportDir === false ? null : `${opts.exportDir}/${name}`);
 	// The overview page of each product, when the caller asks for one — the repo-wide
 	// pass wants all three (or none) from one switch. `overview` is a directory;
@@ -136,6 +160,7 @@ const build = (overrides = {}) => {
 		const options = { ...extra, overviewPath: overview(name.replace("-catalog.json", "")) };
 
 		if (opts.root) options.root = opts.root;
+		if (options.indexPath === undefined && indexPath !== undefined) options.indexPath = indexPath;
 		const exportPath = catalog(name);
 
 		if (exportPath) options.exportPath = exportPath;
@@ -178,7 +203,7 @@ const build = (overrides = {}) => {
 
 const products = TOOLS ? build() : [];
 
-// `products.configure({ root, utilsFolder, componentsFolder, exportDir, ... })`
+// `products.configure({ root, utilsFolder, componentsFolder, exportDir, indexPath, ... })`
 // returns a new flat-config array; the plain array export is the zero-config form.
 products.configure = (overrides) => (TOOLS ? build(overrides) : []);
 
